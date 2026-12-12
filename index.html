@@ -1,9 +1,16 @@
+
+     
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeadLead AI — SMS Database Reactivation Engine</title>
+  <title>DeadLead AI — Enterprise SMS Database Reactivation</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10B981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DeadLead AI" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -14,6 +21,7 @@
   <style>
     body { background:#050911; color:#F8FAFC; font-family:Inter,system-ui,-apple-system,sans-serif; }
     .grid-bg { background-image: linear-gradient(rgba(16,185,129,.05) 1px,transparent 1px), linear-gradient(90deg,rgba(16,185,129,.05) 1px,transparent 1px); background-size: 36px 36px; }
+    .glass { background: rgba(15, 24, 41, 0.85); backdrop-filter: blur(12px); }
     @media print { .no-print { display:none !important; } body { background:#fff; color:#000; } }
   </style>
 </head>
@@ -21,27 +29,30 @@
 
   <!-- Navbar -->
   <header class="no-print sticky top-0 z-40 border-b border-slate-800/80 bg-[#050911]/90 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('home')">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500 text-navy font-black flex items-center justify-center shadow-lg shadow-emerald-500/20">⚡</div>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('home')">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 text-navy font-black flex items-center justify-center shadow-lg shadow-emerald-500/25">⚡</div>
         <div>
-          <div id="brandName" class="font-bold text-white leading-tight">DeadLead <span class="text-emerald-400">AI</span></div>
-          <div id="brandTag" class="text-[10px] tracking-widest uppercase text-slate-400">SMS Revival Engine</div>
+          <div id="brandName" class="font-bold text-sm sm:text-base text-white leading-tight">DeadLead <span class="text-emerald-400">AI</span></div>
+          <div id="brandTag" class="text-[9px] sm:text-[10px] tracking-widest uppercase text-slate-400">SMS Revival Engine</div>
         </div>
       </div>
 
       <nav class="flex items-center bg-[#0F1829] border border-slate-800 rounded-full p-1 text-xs sm:text-sm">
-        <button id="nav-home" onclick="switchView('home')" class="px-3 sm:px-4 py-1.5 rounded-full font-medium transition">Home</button>
-        <button id="nav-dashboard" onclick="switchView('dashboard')" class="px-3 sm:px-4 py-1.5 rounded-full font-medium transition">Dashboard</button>
-        <button id="nav-pricing" onclick="switchView('pricing')" class="px-3 sm:px-4 py-1.5 rounded-full font-medium transition">Pricing</button>
+        <button id="nav-home" onclick="switchView('home')" class="px-2.5 sm:px-4 py-1.5 rounded-full font-medium transition">Home</button>
+        <button id="nav-dashboard" onclick="switchView('dashboard')" class="px-2.5 sm:px-4 py-1.5 rounded-full font-medium transition">Dashboard</button>
+        <button id="nav-pricing" onclick="switchView('pricing')" class="px-2.5 sm:px-4 py-1.5 rounded-full font-medium transition">Pricing</button>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openModal('login')" id="authBtn" class="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs sm:text-sm font-medium hover:bg-emerald-500/20 transition">
+      <div class="flex items-center gap-1.5">
+        <button onclick="installPWA()" id="installBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-navy text-xs font-bold transition shadow-md shadow-emerald-500/20">
+          📲 Install
+        </button>
+        <button onclick="openModal('login')" id="authBtn" class="px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-medium hover:bg-emerald-500/20 transition">
           Sign In
         </button>
-        <button onclick="signOut()" id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-xs font-medium transition">
-          Sign Out
+        <button onclick="signOut()" id="logoutBtn" class="hidden px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-xs font-medium transition">
+          Exit
         </button>
       </div>
     </div>
@@ -53,36 +64,36 @@
     <section id="view-home" class="space-y-14">
       <div class="text-center max-w-3xl mx-auto pt-4 space-y-5">
         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          ● AI DATABASE REACTIVATION • ZERO MONTHLY OVERHEAD
+          ● ENTERPRISE AI DATABASE REACTIVATION • ZERO MONTHLY OVERHEAD
         </span>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-          Turn Your Dead Customer Spreadsheet into <span class="text-emerald-400">$30,000 Cash</span> in 48 Hours
+          Turn Your Dead Customer Spreadsheet into <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-emerald-500">$30,000 Cash</span> in 48 Hours
         </h1>
         <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
-          Upload your old CSV of forgotten quotes and past customers. Our AI crafts 9-word conversational SMS sequences that wake up dormant leads and book jobs straight onto your calendar.
+          Upload your old CSV of forgotten quotes and dormant customers. Our AI crafts 9-word conversational SMS sequences that wake up cold leads and book high-ticket jobs straight onto your calendar.
         </p>
         <div class="flex flex-wrap justify-center gap-3 pt-2">
           <button onclick="switchView('dashboard')" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold shadow-lg shadow-emerald-500/25 transition">
             🚀 Launch Live Dashboard
           </button>
           <button onclick="switchView('pricing')" class="px-6 py-3 rounded-xl bg-[#0F1829] hover:bg-slate-800 border border-slate-700 font-semibold transition">
-            Compare Plans ($49 Lifetime)
+            Lifetime Pricing ($49+)
           </button>
         </div>
         <div class="flex flex-wrap justify-center gap-4 text-xs text-slate-400 pt-2">
           <span>✔ 100% Client-Side CSV Privacy</span>
-          <span>✔ Live AI 3-Step Sequences</span>
-          <span>✔ 1-Click SMS & WhatsApp</span>
-          <span>✔ 14-Day Money-Back Guarantee</span>
+          <span>✔ Live Gemini AI 3-Step Sequences</span>
+          <span>✔ Agency White-Label OS</span>
+          <span>✔ Installable Mobile & Desktop PWA</span>
         </div>
       </div>
 
       <!-- 48-Hour Live Reactivation Simulator -->
-      <div class="bg-[#0F1829] border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-5">
+      <div class="glass border border-slate-800 rounded-2xl p-5 sm:p-7 space-y-5 shadow-2xl">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg sm:text-xl font-bold">📈 48-Hour Live Reactivation Simulator</h2>
-            <p class="text-xs text-slate-400">Select an industry to benchmark expected replies, booked jobs, and recovered revenue.</p>
+            <p class="text-xs text-slate-400">Benchmark real-world reply rates, booked appointments, and recovered cash across 4 high-ticket verticals.</p>
           </div>
           <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">HOUR 48 / 48</span>
         </div>
@@ -96,11 +107,11 @@
       </div>
 
       <!-- Found Cash ROI Calculator -->
-      <div class="bg-[#0F1829] border border-slate-800 rounded-2xl p-5 sm:p-7 grid md:grid-cols-2 gap-6 items-center">
+      <div class="glass border border-slate-800 rounded-2xl p-5 sm:p-7 grid md:grid-cols-2 gap-6 items-center">
         <div class="space-y-5">
           <div>
             <h2 class="text-lg sm:text-xl font-bold">💰 "Found Cash" ROI Calculator</h2>
-            <p class="text-xs text-slate-400">Estimate how much cash is sitting untouched inside your old CRM or spreadsheet.</p>
+            <p class="text-xs text-slate-400">Calculate untouched revenue sitting inside your old CRM or spreadsheet right now.</p>
           </div>
           <div>
             <div class="flex justify-between text-sm mb-1">
@@ -130,7 +141,8 @@
 
     <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="hidden space-y-6">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-[#0F1829] border border-slate-800 rounded-2xl p-4">
+      <!-- Top Agency Control Bar -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 glass border border-slate-800 rounded-2xl p-4">
         <div class="flex flex-wrap items-center gap-2">
           <label class="text-xs text-slate-400 font-semibold">Client Workspace:</label>
           <select id="clientSelect" onchange="switchClient(this.value)" class="bg-[#050911] border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white"></select>
@@ -138,19 +150,20 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="toggleWhiteLabelPanel()" class="px-3 py-1.5 rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-300 text-xs font-semibold hover:bg-purple-500/20">
-            🎨 Agency White-Label
+            🎨 White-Label
           </button>
+          <button onclick="downloadSampleCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">📄 Sample CSV</button>
           <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25">
             📤 Upload CSV
             <input type="file" accept=".csv" onchange="handleCSV(event)" class="hidden" />
           </label>
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">⬇ Export CSV</button>
+          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">⬇ Export</button>
           <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">🖨 ROI Report</button>
         </div>
       </div>
 
       <!-- White-Label Panel -->
-      <div id="wlPanel" class="hidden no-print bg-[#0F1829] border border-purple-500/40 rounded-2xl p-4 space-y-3">
+      <div id="wlPanel" class="hidden no-print glass border border-purple-500/40 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div class="font-bold text-sm text-purple-300">🎨 Agency White-Label Rebrand Mode</div>
           <span id="wlBadge" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">Locked — Redeem AGENCY-WL-2026</span>
@@ -162,12 +175,27 @@
         </div>
       </div>
 
-      <!-- KPI Pipeline -->
+      <!-- KPI Pipeline + Visual Recovery Funnel Bar -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kpiBar"></div>
+
+      <div class="glass border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-200">📊 Live Revenue Recovery Pipeline</span>
+          <span id="funnelRatio" class="text-emerald-400 font-semibold">0% of total pipeline recovered</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-[#050911] border border-slate-800 overflow-hidden flex" id="funnelBar"></div>
+        <div class="flex flex-wrap gap-4 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Booked Cash</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Hot Replies</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> SMS Sent</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span> Dormant / Pending</span>
+        </div>
+      </div>
 
       <!-- Workspace Grid -->
       <div class="grid lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 bg-[#0F1829] border border-slate-800 rounded-2xl p-4 space-y-4">
+        <!-- Leads Table -->
+        <div class="lg:col-span-7 glass border border-slate-800 rounded-2xl p-4 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-sm sm:text-base">📋 Dormant Leads Pipeline</h3>
             <button onclick="addQuickLead()" class="no-print px-3 py-1 rounded-lg bg-emerald-500 text-navy font-bold text-xs">+ Add Lead</button>
@@ -187,17 +215,44 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-[#0F1829] border border-slate-800 rounded-2xl p-4 space-y-4">
+        <!-- AI 3-Step SMS Revival Studio + Live iPhone Preview -->
+        <div class="lg:col-span-5 glass border border-slate-800 rounded-2xl p-4 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-sm sm:text-base">✨ AI 3-Step SMS Revival Studio</h3>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">Live Gemini AI</span>
           </div>
+
           <div id="selectedLeadBox" class="bg-[#050911] border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
             Select a lead on the left to generate a personalized 3-step SMS sequence.
           </div>
-          <button id="genBtn" onclick="generateSequence()" class="no-print w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm transition">
+
+          <!-- Tone & Offer Controls -->
+          <div class="no-print grid grid-cols-2 gap-2">
+            <select id="aiTone" class="bg-[#050911] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200">
+              <option value="friendly">Tone: 9-Word Friendly</option>
+              <option value="urgent">Tone: Open Slot Urgency</option>
+              <option value="vip">Tone: VIP Comeback Offer</option>
+            </select>
+            <input id="aiOffer" type="text" placeholder="Optional offer (e.g. $100 off)" class="bg-[#050911] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200" />
+          </div>
+
+          <button id="genBtn" onclick="generateSequence()" class="no-print w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm transition shadow-lg shadow-emerald-500/20">
             ⚡ Generate 3-Step AI Sequence
           </button>
+
+          <!-- Live iPhone SMS Preview -->
+          <div id="phonePreview" class="hidden bg-[#050911] border-2 border-slate-700 rounded-3xl p-3.5 space-y-2">
+            <div class="flex justify-between items-center text-[10px] text-slate-400 border-b border-slate-800 pb-1.5">
+              <span>9:41</span>
+              <span id="phoneContact" class="font-bold text-white">Sarah Jenkins</span>
+              <span>5G 100%</span>
+            </div>
+            <div class="flex justify-end">
+              <div id="phoneBubble" class="max-w-[88%] bg-emerald-500 text-navy text-xs font-medium rounded-2xl rounded-br-sm px-3 py-2 leading-relaxed"></div>
+            </div>
+            <div class="text-[10px] text-right text-slate-500">Delivered • SMS</div>
+          </div>
+
           <div id="sequenceOutput" class="space-y-3"></div>
         </div>
       </div>
@@ -206,11 +261,14 @@
     <!-- ==================== PRICING VIEW ==================== -->
     <section id="view-pricing" class="hidden space-y-8">
       <div class="text-center max-w-2xl mx-auto space-y-2">
-        <h2 class="text-3xl font-extrabold">Simple Lifetime Pricing. Zero Subscriptions.</h2>
-        <p class="text-sm text-slate-400">Own your database reactivation engine outright. Backed by a 14-day money-back guarantee.</p>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/10 text-amber-300 border border-amber-400/30">
+          🍋 Secure Global Checkout via Lemon Squeezy (Merchant of Record)
+        </span>
+        <h2 class="text-3xl font-extrabold pt-2">Simple Lifetime Pricing. Zero Subscriptions.</h2>
+        <p class="text-sm text-slate-400">Own your database reactivation engine outright. Instant license delivery & 14-day money-back guarantee.</p>
       </div>
       <div class="grid md:grid-cols-3 gap-5">
-        <div class="bg-[#0F1829] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div class="glass border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
           <div class="space-y-3">
             <div class="text-xs font-bold uppercase text-slate-400">Solo Lifetime</div>
             <div class="text-4xl font-black">$49 <span class="text-sm font-normal text-slate-400">one-time</span></div>
@@ -218,17 +276,17 @@
               <li>✔ Unlimited CSV Lead Uploads</li>
               <li>✔ Live Gemini AI 3-Step Sequences</li>
               <li>✔ 1-Click SMS & WhatsApp Launch</li>
-              <li>✔ Printable ROI Reports</li>
+              <li>✔ Installable PWA + ROI Reports</li>
             </ul>
           </div>
-          <button onclick="openModal('license','DEADLEAD-PRO-2026')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Get Solo Lifetime</button>
+          <button onclick="checkoutLemon('solo')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm transition">Buy via Lemon Squeezy →</button>
         </div>
 
-        <div class="bg-[#0F1829] border-2 border-emerald-500 rounded-2xl p-6 flex flex-col justify-between space-y-5 shadow-xl shadow-emerald-500/10">
+        <div class="glass border-2 border-emerald-500 rounded-2xl p-6 flex flex-col justify-between space-y-5 shadow-xl shadow-emerald-500/15">
           <div class="space-y-3">
             <div class="flex justify-between items-center">
               <span class="text-xs font-bold uppercase text-emerald-400">Agency White-Label</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-navy font-black">POPULAR</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-navy font-black">MOST POPULAR</span>
             </div>
             <div class="text-4xl font-black">$997 <span class="text-sm font-normal text-slate-400">one-time</span></div>
             <ul class="text-sm text-slate-300 space-y-2 pt-2">
@@ -238,27 +296,27 @@
               <li>✔ Resell Reactivation Retainers ($1k+/mo)</li>
             </ul>
           </div>
-          <button onclick="openModal('license','AGENCY-WL-2026')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm">Unlock Agency License</button>
+          <button onclick="checkoutLemon('agency')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm transition">Unlock Agency via Lemon Squeezy →</button>
         </div>
 
-        <div class="bg-[#0F1829] border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
+        <div class="glass border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-5">
           <div class="space-y-3">
             <div class="text-xs font-bold uppercase text-purple-400">Source Code & Brand Buyout</div>
             <div class="text-4xl font-black">$2,500 <span class="text-sm font-normal text-slate-400">full IP</span></div>
             <ul class="text-sm text-slate-300 space-y-2 pt-2">
               <li>✔ 100% Source Code & Commercial IP</li>
-              <li>✔ Zero-Server Architecture (GitHub/Static)</li>
+              <li>✔ Zero-Server PWA Architecture</li>
               <li>✔ Live Gemini Backend Blueprint</li>
-              <li>✔ Launch as Your Own SaaS Today</li>
+              <li>✔ Ready for Lemon Squeezy / AppSumo</li>
             </ul>
           </div>
-          <button onclick="openModal('login')" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-sm">Sign In / Acquire</button>
+          <button onclick="checkoutLemon('buyout')" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-sm transition">Acquire Full IP →</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Dual-Tab Auth & License Modal -->
+  <!-- Dual-Tab Auth & Lemon Squeezy License Modal -->
   <div id="modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#0F1829] border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex justify-between items-center">
@@ -266,13 +324,11 @@
         <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
       </div>
 
-      <!-- Modal Tabs -->
       <div class="grid grid-cols-2 bg-[#050911] p-1 rounded-xl border border-slate-800 text-xs font-bold">
         <button id="tab-login" onclick="switchModalTab('login')" class="py-2 rounded-lg transition">Sign In / Sign Up</button>
-        <button id="tab-license" onclick="switchModalTab('license')" class="py-2 rounded-lg transition">🔑 Redeem License</button>
+        <button id="tab-license" onclick="switchModalTab('license')" class="py-2 rounded-lg transition">🍋 License Key</button>
       </div>
 
-      <!-- Login / Sign Up Form -->
       <form id="panel-login" onsubmit="handleAuth(event)" class="space-y-3">
         <div>
           <label class="text-xs text-slate-400">Work Email</label>
@@ -290,18 +346,51 @@
         </p>
       </form>
 
-      <!-- Redeem License Panel -->
       <div id="panel-license" class="hidden space-y-3">
-        <p class="text-xs text-slate-400">Enter your AppSumo, DealMirror, or Agency license key to unlock Pro or White-Label features instantly.</p>
+        <p class="text-xs text-slate-400">Paste your Lemon Squeezy or Agency license key to unlock Pro or White-Label mode instantly.</p>
         <input id="licenseInput" type="text" placeholder="DEADLEAD-PRO-2026 or AGENCY-WL-2026" class="w-full bg-[#050911] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm uppercase tracking-wider" />
         <div id="licenseMsg" class="text-xs hidden"></div>
-        <button onclick="redeemLicense()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm">Activate License</button>
+        <button onclick="redeemLicense()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy font-bold text-sm">Activate License Key</button>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // 1. PUT YOUR LEMON SQUEEZY CHECKOUT URLS HERE (leave "" to open modal)
+    // =========================================================================
+    const LEMON_LINKS = {
+      solo: "",    // e.g. "https://yourstore.lemonsqueezy.com/buy/xxxx"
+      agency: "",  // e.g. "https://yourstore.lemonsqueezy.com/buy/yyyy"
+      buyout: ""   // e.g. "https://yourstore.lemonsqueezy.com/buy/zzzz"
+    };
+
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbye-xELGGGRd-dj5MKcR63rGxCsl7sWu7la0svM69rrBAc5NNyz4Pc26mkGxGbLRXG0-g/exec";
+
+    // PWA Service Worker + Install Prompt
+    let deferredPrompt = null;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        alert("Install DeadLead AI:\n• Android/Chrome: Tap ⋮ → 'Install app' or 'Add to Home screen'\n• iPhone/Safari: Tap Share → 'Add to Home Screen'");
+      }
+    }
+
+    function checkoutLemon(tier) {
+      if (LEMON_LINKS[tier]) {
+        window.open(LEMON_LINKS[tier], "_blank");
+      } else {
+        const demoCode = tier === "agency" ? "AGENCY-WL-2026" : "DEADLEAD-PRO-2026";
+        openModal("license", demoCode);
+      }
+    }
 
     const SIM_DATA = {
       HVAC: { replies: "142 (28%)", booked: "27 Jobs", rev: "$32,400", sms: "Hey Sarah, are you still looking to get that AC tune-up sorted before the heat hits?", reply: "Client Reply (11 mins later): Yes!! Totally forgot to call back. Do you have anything open Thursday?" },
@@ -318,7 +407,7 @@
       Booked: "bg-emerald-500/20 text-emerald-300"
     };
 
-    let state = JSON.parse(localStorage.getItem("deadlead_v2") || "null") || {
+    let state = JSON.parse(localStorage.getItem("deadlead_v25") || "null") || {
       user: null,
       plan: "Free Demo",
       whiteLabel: { enabled: false, name: "DeadLead AI", tag: "SMS Revival Engine" },
@@ -329,14 +418,15 @@
           leads: [
             { id: 1, name: "Sarah Jenkins", phone: "+15552348901", service: "AC Replacement Quote", value: 3800, status: "Replied" },
             { id: 2, name: "Mike Alvarez", phone: "+15559876543", service: "Duct Cleaning + Tune-up", value: 650, status: "Booked" },
-            { id: 3, name: "David Chen", phone: "+15553334455", service: "Heat Pump Repair", value: 1400, status: "Pending" }
+            { id: 3, name: "David Chen", phone: "+15553334455", service: "Heat Pump Repair", value: 1400, status: "Pending" },
+            { id: 6, name: "Elena Foster", phone: "+15554447788", service: "Full HVAC Install", value: 5200, status: "Sent" }
           ]
         },
         {
           id: "c2", name: "Summit Roofing Co.", industry: "Roofing",
           leads: [
             { id: 4, name: "Rachel Brooks", phone: "+15557778899", service: "Storm Damage Inspection", value: 6200, status: "Pending" },
-            { id: 5, name: "Tom Miller", phone: "+15551112233", service: "Full Shingle Replacement", value: 9500, status: "Sent" }
+            { id: 5, name: "Tom Miller", phone: "+15551112233", service: "Full Shingle Replacement", value: 9500, status: "Booked" }
           ]
         }
       ]
@@ -346,15 +436,15 @@
     let activeSim = "HVAC";
     let isSignUpMode = false;
 
-    function saveState() { localStorage.setItem("deadlead_v2", JSON.stringify(state)); }
+    function saveState() { localStorage.setItem("deadlead_v25", JSON.stringify(state)); }
 
     function switchView(v) {
       ["home", "dashboard", "pricing"].forEach(id => {
         document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
         const btn = document.getElementById("nav-" + id);
         btn.className = id === v
-          ? "px-3 sm:px-4 py-1.5 rounded-full font-bold bg-emerald-500 text-navy transition"
-          : "px-3 sm:px-4 py-1.5 rounded-full font-medium text-slate-300 hover:text-white transition";
+          ? "px-2.5 sm:px-4 py-1.5 rounded-full font-bold bg-emerald-500 text-navy transition"
+          : "px-2.5 sm:px-4 py-1.5 rounded-full font-medium text-slate-300 hover:text-white transition";
       });
       if (v === "dashboard") renderDashboard();
     }
@@ -392,24 +482,33 @@
         `<option value="${c.id}" ${c.id===client.id?'selected':''}>${c.name} (${c.leads.length})</option>`
       ).join("");
 
-      const total = client.leads.length;
-      const replied = client.leads.filter(l => l.status === "Replied" || l.status === "Booked").length;
-      const booked = client.leads.filter(l => l.status === "Booked").length;
-      const recovered = client.leads.filter(l => l.status === "Booked").reduce((s, l) => s + (+l.value || 0), 0);
+      const leads = client.leads;
+      const sumBy = st => leads.filter(l => l.status === st).reduce((s, l) => s + (+l.value || 0), 0);
+      const totalVal = leads.reduce((s, l) => s + (+l.value || 0), 0) || 1;
+      const bookedVal = sumBy("Booked"), repliedVal = sumBy("Replied"), sentVal = sumBy("Sent"), pendVal = sumBy("Pending");
 
       document.getElementById("kpiBar").innerHTML = [
-        ["Total Leads", total, "text-white"],
-        ["Engaged / Replied", replied, "text-amber-400"],
-        ["Booked Jobs", booked, "text-emerald-400"],
-        ["Recovered Cash", "$" + recovered.toLocaleString(), "text-emerald-400"]
+        ["Total Leads", leads.length, "text-white"],
+        ["Engaged / Replied", leads.filter(l => l.status === "Replied" || l.status === "Booked").length, "text-amber-400"],
+        ["Booked Jobs", leads.filter(l => l.status === "Booked").length, "text-emerald-400"],
+        ["Recovered Cash", "$" + bookedVal.toLocaleString(), "text-emerald-400"]
       ].map(([label, val, cls]) => `
-        <div class="bg-[#0F1829] border border-slate-800 rounded-2xl p-4">
+        <div class="glass border border-slate-800 rounded-2xl p-4">
           <div class="text-xs text-slate-400">${label}</div>
           <div class="text-2xl font-black mt-1 ${cls}">${val}</div>
         </div>
       `).join("");
 
-      document.getElementById("leadsTbody").innerHTML = client.leads.map(l => `
+      const pct = v => Math.round((v / totalVal) * 100);
+      document.getElementById("funnelRatio").textContent = `$${bookedVal.toLocaleString()} recovered of $${totalVal.toLocaleString()} pipeline (${pct(bookedVal)}%)`;
+      document.getElementById("funnelBar").innerHTML = `
+        <div style="width:${pct(bookedVal)}%" class="bg-emerald-500 transition-all"></div>
+        <div style="width:${pct(repliedVal)}%" class="bg-amber-400 transition-all"></div>
+        <div style="width:${pct(sentVal)}%" class="bg-blue-500 transition-all"></div>
+        <div style="width:${pct(pendVal)}%" class="bg-slate-700 transition-all"></div>
+      `;
+
+      document.getElementById("leadsTbody").innerHTML = leads.map(l => `
         <tr class="${l.id===selectedLeadId ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'} transition">
           <td class="py-2.5 pr-2 cursor-pointer" onclick="selectLead(${l.id})">
             <div class="font-semibold text-white">${l.name}</div>
@@ -428,7 +527,7 @@
         </tr>
       `).join("");
 
-      const activeLead = client.leads.find(l => l.id === selectedLeadId) || client.leads[0];
+      const activeLead = leads.find(l => l.id === selectedLeadId) || leads[0];
       if (activeLead) {
         selectedLeadId = activeLead.id;
         document.getElementById("selectedLeadBox").innerHTML = `
@@ -466,13 +565,21 @@
     function addQuickLead() {
       const name = prompt("Lead Name:");
       if (!name) return;
-      const phone = prompt("Phone (with country code, e.g. +15551234567):") || "+15551234567";
+      const phone = prompt("Phone (e.g. +15551234567):") || "+15551234567";
       const service = prompt("Past Quote / Service:") || "Service Inquiry";
       const value = parseInt(prompt("Estimated Value ($):") || "1000", 10) || 1000;
       const lead = { id: Date.now(), name, phone, service, value, status: "Pending" };
       getClient().leads.unshift(lead);
       selectedLeadId = lead.id;
       saveState(); renderDashboard();
+    }
+
+    function downloadSampleCSV() {
+      const csv = "Name,Phone,Service,Value\nJordan Blake,+15554129901,Central AC Upgrade,4200\nChloe Bennett,+15558873210,Spring Furnace Tune-up,350\nMarcus Vance,+15557650019,Commercial Duct Cleaning,1850";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "deadlead_sample_leads.csv";
+      a.click();
     }
 
     function handleCSV(e) {
@@ -499,9 +606,8 @@
     function exportCSV() {
       const c = getClient();
       const rows = [["Name", "Phone", "Service", "Value", "Status"], ...c.leads.map(l => [l.name, l.phone, l.service, l.value, l.status])];
-      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
       a.download = `${c.name.replace(/\s+/g, "_")}_revival_report.csv`;
       a.click();
     }
@@ -512,12 +618,21 @@
       if (!lead) return;
       const btn = document.getElementById("genBtn");
       const out = document.getElementById("sequenceOutput");
+      const tone = document.getElementById("aiTone").value;
+      const offer = document.getElementById("aiOffer").value.trim();
+      const offerNote = offer ? ` (plus we can apply ${offer} this week)` : "";
       btn.disabled = true; btn.textContent = "⏳ Generating 3-Step AI Sequence...";
 
       const first = lead.name.split(" ")[0];
+      const d1 = tone === "urgent"
+        ? `Hi ${first}, ${client.name} just had a same-week slot open for your ${lead.service.toLowerCase()}${offerNote} — want me to hold it?`
+        : tone === "vip"
+        ? `Hey ${first}, we're extending a past-client priority rate${offer ? ` (${offer})` : ""} on ${lead.service.toLowerCase()} — still looking to get this done?`
+        : `Hey ${first}, are you still looking to get ${lead.service.toLowerCase()} taken care of${offerNote}?`;
+
       let steps = [
-        { day: "Day 1 — 9-Word Check-In", text: `Hey ${first}, are you still looking to get ${lead.service.toLowerCase()} taken care of?` },
-        { day: "Day 3 — Open Slot Nudge", text: `Hi ${first}, ${client.name} just had a priority spot open this week — want me to hold it for you?` },
+        { day: "Day 1 — 9-Word Check-In", text: d1 },
+        { day: "Day 3 — Open Slot Nudge", text: `Hi ${first}, quick follow-up from ${client.name} — we have 2 open slots left this week if you'd like to grab one.` },
         { day: "Day 7 — Polite Breakup", text: `Hey ${first}, I'll close out your old ${lead.service.toLowerCase()} file for now—just text back anytime if you still need us!` }
       ];
 
@@ -525,7 +640,7 @@
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ leadName: lead.name, service: lead.service, businessName: client.name, mode: "3-step-sms" })
+          body: JSON.stringify({ leadName: lead.name, service: lead.service, businessName: client.name, tone, offer, mode: "3-step-sms" })
         });
         const data = await res.json();
         if (data && Array.isArray(data.sequence) && data.sequence.length >= 3) {
@@ -534,6 +649,11 @@
           steps[0].text = data.reply;
         }
       } catch (_) {}
+
+      // Update Live iPhone Preview
+      document.getElementById("phonePreview").classList.remove("hidden");
+      document.getElementById("phoneContact").textContent = lead.name;
+      document.getElementById("phoneBubble").textContent = steps[0].text;
 
       const cleanPhone = (lead.phone || "").replace(/[^\d+]/g, "");
       const waPhone = cleanPhone.replace(/^\+/, "");
@@ -570,7 +690,7 @@
       const authBtn = document.getElementById("authBtn");
       const logoutBtn = document.getElementById("logoutBtn");
       if (state.user) {
-        authBtn.textContent = `👤 ${state.user.split("@")[0]} (${state.plan === "Free Demo" ? "Free" : "Pro"})`;
+        authBtn.textContent = `👤 ${state.user.split("@")[0]}`;
         logoutBtn.classList.remove("hidden");
       } else {
         authBtn.textContent = state.plan === "Free Demo" ? "Sign In" : `✔ ${state.plan}`;
