@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeadLead AI — B2B AI SMS Lead Reactivation & White-Label PWA (Live Demo)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DeadLead AI" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      background-color: #050911;
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .grid-bg {
+      background-image: linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glass {
+      background: rgba(15, 24, 41, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .nav-active {
+      background: #10b981;
+      color: #050911;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen grid-bg selection:bg-emerald-500/30 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-box" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Transparent Demo & Data Notice Banner -->
+  <div class="bg-slate-900/95 border-b border-emerald-500/25 text-[11px] sm:text-xs text-slate-300 py-2 px-4 text-center">
+    <span class="font-bold text-emerald-400">Interactive Live Demo &amp; Simulator:</span>
+    CSV uploads, demo sign-in, and local license activation stay strictly in your browser (<code class="text-emerald-300">localStorage</code>). Pricing screens are sample templates with a buyer setup guide.
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050911]/90 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+      <button id="btn-logo-home" class="flex items-center gap-2 text-left min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-slate-950 font-black shrink-0">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+        </div>
+        <div class="truncate">
+          <div id="brandName" class="font-bold text-sm sm:text-base text-white leading-tight truncate">DeadLead <span class="text-emerald-400">AI</span></div>
+          <div id="brandTag" class="text-[9px] sm:text-[10px] tracking-widest uppercase text-slate-400 truncate">SMS Revival Engine</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center bg-[#0f1829] border border-slate-800 rounded-full p-1 text-xs sm:text-sm">
+        <button data-view="home" id="nav-home" class="view-btn nav-active px-2.5 sm:px-4 py-1.5 rounded-full transition">Home</button>
+        <button data-view="dashboard" id="nav-dashboard" class="view-btn px-2.5 sm:px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition">Simulator</button>
+        <button data-view="pricing" id="nav-pricing" class="view-btn px-2.5 sm:px-4 py-1.5 rounded-full text-slate-300 hover:text-white transition">Sample Pricing</button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="installBtn" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Install
+        </button>
+        <button id="authBtn" class="px-2.5 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-semibold transition">
+          Demo Sign In
+        </button>
+        <button id="logoutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-semibold transition">
+          Exit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="view-section space-y-10">
+      <div class="text-center max-w-3xl mx-auto pt-4 space-y-5">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+          ● B2B AI SMS DATABASE REACTIVATION • ZERO-SERVER PWA DEMO
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+          Turn Dormant Customer Spreadsheets into <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Booked Appointments</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Upload a CSV of old quotes or inactive leads inside your browser. Our AI generates 3-step conversational SMS sequences with live iPhone preview, native 1-click SMS/WhatsApp deep links, and White-Label agency branding.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button data-goto="dashboard" class="goto-btn px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center gap-2">
+            <i data-lucide="rocket" class="w-4 h-4"></i> Launch Live Simulator
+          </button>
+          <button data-goto="pricing" class="goto-btn px-6 py-3 rounded-xl bg-[#0f1829] hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition">
+            View Sample Pricing Template
+          </button>
+        </div>
+        <div class="flex flex-wrap justify-center gap-4 text-xs text-slate-400 pt-2">
+          <span>✓ 100% Client-Side CSV Privacy</span>
+          <span>✓ Live Gemini AI Sequence Generator</span>
+          <span>✓ White-Label Agency Mode</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass rounded-2xl p-5 space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-white text-base">Browser-Local CSV Import</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Upload dormant leads CSV directly in your browser. Lead lists stay in <code class="text-emerald-300">localStorage</code> and are never stored on a remote database.</p>
+        </div>
+        <div class="glass rounded-2xl p-5 space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+            <i data-lucide="message-square-text" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-white text-base">3-Step AI SMS + iPhone Preview</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Generates short, conversational 9-word reactivation texts (Day 1, Day 3, Day 7) with 1-click native <code class="text-cyan-300">sms:</code> and <code class="text-cyan-300">wa.me</code> launch links.</p>
+        </div>
+        <div class="glass rounded-2xl p-5 space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-white text-base">White-Label Agency Ready</h3>
+          <p class="text-xs sm:text-sm text-slate-400">Customize the agency name and tagline live in the simulator. Built as a zero-server HTML/JS PWA with $0/mo static hosting.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SIMULATOR / DASHBOARD -->
+    <section id="view-dashboard" class="view-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Interactive Campaign Simulator</span>
+          <h2 class="text-2xl font-extrabold text-white">AI SMS Lead Reactivation Studio</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="wl-input" type="text" placeholder="White-Label Brand Name..." class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          <button id="btn-apply-wl" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Apply Brand</button>
+        </div>
+      </div>
+
+      <!-- Plain Opt-Out Compliance Notice -->
+      <div class="rounded-xl bg-amber-950/30 border border-amber-500/35 p-3.5 text-xs text-amber-200 flex items-start gap-2.5">
+        <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+        <div>
+          <strong class="text-amber-300">SMS Opt-Out &amp; Compliance Notice:</strong>
+          This browser-based simulator generates SMS copy and opens native device links only. It <strong>does not automatically track SMS opt-outs</strong>—operators must track STOP/opt-out replies and suppress opted-out phone numbers themselves in their SMS provider or CRM.
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass rounded-2xl p-5 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sim-niche" class="block text-xs font-semibold text-slate-300 mb-1">Industry Niche</label>
+              <select id="sim-niche" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
+                <option value="HVAC & AC Repair">HVAC &amp; AC Repair</option>
+                <option value="Roofing & Storm Inspection">Roofing &amp; Storm Inspection</option>
+                <option value="Cosmetic Dentistry">Cosmetic Dentistry</option>
+                <option value="Solar Installation">Solar Installation</option>
+              </select>
+            </div>
+            <div>
+              <label for="sim-offer" class="block text-xs font-semibold text-slate-300 mb-1">Reactivation Hook / Offer</label>
+              <input id="sim-offer" type="text" value="Free 15-Point Seasonal Tune-Up Voucher" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white">1. Dormant Leads List (Browser-Local Only)</span>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+                  Upload CSV
+                  <input id="csv-file-input" type="file" accept=".csv" class="hidden" />
+                </label>
+                <button id="btn-load-sample-csv" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+                  Load Sample Leads
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-44 overflow-y-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-slate-400">
+                    <th class="py-1.5 pr-2">Lead Name</th>
+                    <th class="py-1.5 px-2">Phone</th>
+                    <th class="py-1.5 pl-2 text-right">1-Click Send</th>
+                  </tr>
+                </thead>
+                <tbody id="leads-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <button id="btn-gen-sms" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="gen-sms-label">Generate 3-Step AI SMS Sequence</span>
+          </button>
+        </div>
+
+        <div class="lg:col-span-5 glass rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Live iPhone SMS Preview</span>
+              <span id="ai-mode-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Simulator Ready</span>
+            </div>
+
+            <div class="rounded-[28px] bg-slate-950 border-4 border-slate-800 p-4 space-y-3 shadow-2xl">
+              <div class="w-16 h-1.5 bg-slate-800 rounded-full mx-auto mb-2"></div>
+              <div class="text-center text-[11px] text-slate-400 pb-2 border-b border-slate-800/80">
+                Messages • <strong id="preview-lead-name" class="text-slate-200">John Carter</strong>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div class="text-[10px] text-slate-500 text-center">Day 1 • Instant 9-Word Opener</div>
+                <div id="sms-step-1" class="bg-emerald-600 text-white rounded-2xl rounded-br-sm p-3 leading-relaxed ml-6"></div>
+
+                <div class="text-[10px] text-slate-500 text-center">Day 3 • Gentle Bump</div>
+                <div id="sms-step-2" class="bg-slate-800 text-slate-200 rounded-2xl rounded-br-sm p-3 leading-relaxed ml-6"></div>
+
+                <div class="text-[10px] text-slate-500 text-center">Day 7 • Polite Close</div>
+                <div id="sms-step-3" class="bg-slate-800 text-slate-200 rounded-2xl rounded-br-sm p-3 leading-relaxed ml-6"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-copy-sms" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy 3-Step Sequence
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SAMPLE PRICING TEMPLATE -->
+    <section id="view-pricing" class="view-section hidden space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+          Sample Pricing UI • Planned Buyer Monetization
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Sample SaaS Pricing Template</h2>
+        <p class="text-xs sm:text-sm text-slate-400">
+          This pricing layout is a <strong>sample template</strong> showing how an acquirer can monetize DeadLead AI. Live billing and automated license delivery are <strong>not active in this demo</strong>—clicking any button opens the Buyer Checkout Setup Guide.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div class="glass rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sample Tier 1 • Local Business</div>
+            <h3 class="text-xl font-extrabold text-white mt-1">Single Business License (Sample)</h3>
+            <div class="mt-3 flex items-baseline gap-1.5">
+              <span class="text-4xl font-extrabold text-white">$49</span>
+              <span class="text-xs text-slate-400">sample one-time price</span>
+            </div>
+            <ul class="mt-5 space-y-2 text-sm text-slate-300">
+              <li>• Browser-local CSV lead reactivation studio</li>
+              <li>• 3-step Gemini AI SMS sequence generator</li>
+              <li>• Planned license delivery (buyer connects checkout)</li>
+              <li>• Sample refund/guarantee terms (buyer sets own policy)</li>
+            </ul>
+          </div>
+          <button data-sample-tier="Single Business ($49 Sample)" class="sample-checkout-btn mt-6 w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+            View Checkout Setup Guide (Sample)
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-gradient-to-b from-indigo-950/60 to-slate-900 border border-indigo-500/40 p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">Sample Tier 2 • Marketing Agencies</div>
+            <h3 class="text-xl font-extrabold text-white mt-1">Agency White-Label (Sample)</h3>
+            <div class="mt-3 flex items-baseline gap-1.5">
+              <span class="text-4xl font-extrabold text-white">$997</span>
+              <span class="text-xs text-slate-400">sample agency price</span>
+            </div>
+            <ul class="mt-5 space-y-2 text-sm text-slate-200">
+              <li>• Live White-Label agency brand switcher</li>
+              <li>• Unlimited client campaign simulations</li>
+              <li>• Planned license key delivery (buyer configures Lemon Squeezy / Stripe)</li>
+              <li>• Sample agency terms (buyer sets own commercial terms)</li>
+            </ul>
+          </div>
+          <button data-sample-tier="Agency White-Label ($997 Sample)" class="sample-checkout-btn mt-6 w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+            View Checkout Setup Guide (Sample)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Browser-Local Demo Sign In -->
+  <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Browser-Local Demo Only</span>
+          <h3 class="text-lg font-extrabold text-white">Local Demo Sign-In &amp; Activation</h3>
+        </div>
+        <button id="btn-close-login" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Sign-in and license activation in this prototype run locally in your browser (<code class="text-emerald-300">localStorage</code>) with no backend auth server. Use any demo email or sample key (e.g. <code class="text-emerald-300">DL-DEMO-2026</code>) to preview the unlocked UI.
+      </p>
+      <form id="form-demo-login" class="space-y-3 text-sm">
+        <input id="demo-email" type="email" required placeholder="demo@agency.com" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+        <input id="demo-key" type="text" placeholder="Sample Key (Optional, e.g. DL-DEMO-2026)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+          Activate Local Demo Session
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Sample Checkout Setup Guide -->
+  <div id="modal-setup-guide" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-2xl max-w-md w-full p-6 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Acquirer Setup Guide</span>
+          <h3 id="setup-guide-title" class="text-lg font-extrabold text-white">Sample Checkout Configuration</h3>
+        </div>
+        <button id="btn-close-setup" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        No live payment is charged on this demo page. After acquiring DeadLead AI, the new owner connects their own Lemon Squeezy or Stripe checkout URLs in the <code class="text-emerald-300">LEMON_LINKS</code> config object inside <code class="text-emerald-300">index.html</code> and sets their own license delivery and refund terms.
+      </p>
+      <pre class="text-[11px] font-mono bg-slate-950 border border-slate-800 rounded-xl p-3 text-emerald-300 overflow-x-auto">const LEMON_LINKS = {
+  single: "https://your-store.lemonsqueezy.com/checkout/...",
+  agency: "https://your-store.lemonsqueezy.com/checkout/..."
+};</pre>
+      <button id="btn-ok-setup" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbye-xELGGGRd-dj5MKcR63rGxCsl7sWu7la0svM69rrBAc5NNyz4Pc26mkGxGbLRXG0-g/exec";
+      const LEMON_LINKS = { single: "", agency: "" };
+      const LS_LEADS = "deadlead_local_leads_v26";
+      const LS_AUTH = "deadlead_local_auth_v26";
+
+      const SAMPLE_LEADS = [
+        { name: "John Carter", phone: "+15551234567" },
+        { name: "Amanda Brooks", phone: "+15559876543" },
+        { name: "Marcus Reed", phone: "+15552223344" }
+      ];
+
+      let leads = loadLS(LS_LEADS, [...SAMPLE_LEADS]);
+      let demoAuth = loadLS(LS_AUTH, null);
+      let currentSeq = { s1: "", s2: "", s3: "" };
+      let deferredPrompt = null;
+
+      function loadLS(k, fb) {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; }
+      }
+      function saveLS(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      function toast(msg) {
+        const box = document.getElementById("toast-box");
+        const el = document.createElement("div");
+        el.className = "pointer-events-auto px-4 py-2.5 rounded-xl bg-emerald-950/95 border border-emerald-500/40 text-emerald-200 text-xs font-semibold shadow-xl";
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      function switchView(name) {
+        document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+        const target = document.getElementById("view-" + name);
+        if (target) target.classList.remove("hidden");
+        document.querySelectorAll(".view-btn").forEach(b => {
+          b.classList.remove("nav-active");
+          b.classList.add("text-slate-300");
+        });
+        const activeBtn = document.getElementById("nav-" + name);
+        if (activeBtn) {
+          activeBtn.classList.add("nav-active");
+          activeBtn.classList.remove("text-slate-300");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function buildFallbackSMS(leadName, niche, offer) {
+        const first = (leadName || "there").split(" ")[0];
+        return {
+          s1: `Hi ${first}, still looking for ${niche.toLowerCase()} help? We have a ${offer} open this week—want details?`,
+          s2: `Hey ${first}, quick follow-up—should I hold one of the ${offer} spots for you before Friday?`,
+          s3: `Hi ${first}, closing out our ${offer} list today. Reply YES if you'd like a quick quote, or STOP to opt out.`
+        };
+      }
+
+      function renderSMS() {
+        document.getElementById("sms-step-1").textContent = currentSeq.s1;
+        document.getElementById("sms-step-2").textContent = currentSeq.s2;
+        document.getElementById("sms-step-3").textContent = currentSeq.s3;
+        renderLeads();
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderLeads() {
+        const tbody = document.getElementById("leads-tbody");
+        tbody.innerHTML = "";
+        leads.forEach((lead, idx) => {
+          const cleanPhone = String(lead.phone || "").replace(/[^\d+]/g, "");
+          const encodedBody = encodeURIComponent(currentSeq.s1.replace(/Hi [^,]+,/, `Hi ${(lead.name || "there").split(" ")[0]},`));
+          const smsHref = `sms:${cleanPhone}?body=${encodedBody}`;
+          const waHref = `https://wa.me/${cleanPhone.replace(/\+/g, "")}?text=${encodedBody}`;
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-800/40";
+          tr.innerHTML = `
+            <td class="py-2 pr-2 font-semibold text-white">${escapeHtml(lead.name)}</td>
+            <td class="py-2 px-2 text-slate-400">${escapeHtml(lead.phone)}</td>
+            <td class="py-2 pl-2 text-right whitespace-nowrap space-x-1">
+              <a href="${smsHref}" class="inline-block px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold">SMS</a>
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-block px-2 py-1 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold">WA</a>
+            </td>`;
+          tbody.appendChild(tr);
+          if (idx === 0) {
+            document.getElementById("preview-lead-name").textContent = lead.name;
+          }
+        });
+      }
+
+      async function generateSequence() {
+        const niche = document.getElementById("sim-niche").value;
+        const offer = document.getElementById("sim-offer").value.trim() || "Free Estimate";
+        const firstLead = leads[0] ? leads[0].name : "John Carter";
+        const btn = document.getElementById("btn-gen-sms");
+        const label = document.getElementById("gen-sms-label");
+        btn.disabled = true;
+        label.textContent = "Generating 3-Step AI Sequence...";
+
+        const fb = buildFallbackSMS(firstLead, niche, offer);
+        let live = false;
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "deadlead_sms", niche, offer, leadName: firstLead }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.sms || data.s1 || data.reply)) {
+              live = true;
+              currentSeq = {
+                s1: data.s1 || data.sms || fb.s1,
+                s2: data.s2 || fb.s2,
+                s3: data.s3 || fb.s3
+              };
+            }
+          }
+        } catch (e) {}
+
+        if (!live) currentSeq = fb;
+        document.getElementById("ai-mode-badge").textContent = live ? "Live Gemini AI" : "Local Simulator";
+        renderSMS();
+        btn.disabled = false;
+        label.textContent = "Generate 3-Step AI SMS Sequence";
+        toast("3-step SMS sequence updated!");
+      }
+
+      function renderAuth() {
+        const authBtn = document.getElementById("authBtn");
+        const logoutBtn = document.getElementById("logoutBtn");
+        if (demoAuth && demoAuth.email) {
+          authBtn.textContent = "Demo Active";
+          logoutBtn.classList.remove("hidden");
+        } else {
+          authBtn.textContent = "Demo Sign In";
+          logoutBtn.classList.add("hidden");
+        }
+      }
+
+      function init() {
+        currentSeq = buildFallbackSMS(leads[0].name, "HVAC & AC Repair", "Free 15-Point Seasonal Tune-Up Voucher");
+        renderSMS();
+        renderAuth();
+
+        document.querySelectorAll(".view-btn").forEach(b => b.addEventListener("click", () => switchView(b.getAttribute("data-view"))));
+        document.querySelectorAll(".goto-btn").forEach(b => b.addEventListener("click", () => switchView(b.getAttribute("data-goto"))));
+        document.getElementById("btn-logo-home").addEventListener("click", () => switchView("home"));
+
+        document.getElementById("btn-gen-sms").addEventListener("click", generateSequence);
+        document.getElementById("btn-load-sample-csv").addEventListener("click", () => {
+          leads = [...SAMPLE_LEADS];
+          saveLS(LS_LEADS, leads);
+          renderLeads();
+          toast("Sample dormant leads loaded locally!");
+        });
+
+        document.getElementById("csv-file-input").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const lines = String(reader.result || "").split(/\r?\n/).filter(Boolean);
+            const parsed = [];
+            lines.slice(1).forEach(line => {
+              const cols = line.split(",");
+              if (cols.length >= 2) parsed.push({ name: cols[0].trim(), phone: cols[1].trim() });
+            });
+            if (parsed.length) {
+              leads = parsed.slice(0, 50);
+              saveLS(LS_LEADS, leads);
+              renderLeads();
+              toast(`Loaded ${leads.length} leads in browser storage!`);
+            } else {
+              toast("CSV needs Name,Phone columns.");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById("btn-apply-wl").addEventListener("click", () => {
+          const val = document.getElementById("wl-input").value.trim();
+          if (!val) return;
+          document.getElementById("brandName").textContent = val;
+          toast(`White-label preview set to ${val}`);
+        });
+
+        document.getElementById("btn-copy-sms").addEventListener("click", () => {
+          const txt = `Day 1:\n${currentSeq.s1}\n\nDay 3:\n${currentSeq.s2}\n\nDay 7:\n${currentSeq.s3}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => toast("3-step SMS copied!"));
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = txt; document.body.appendChild(ta); ta.select();
+            document.execCommand("copy"); document.body.removeChild(ta);
+            toast("3-step SMS copied!");
+          }
+        });
+
+        document.getElementById("authBtn").addEventListener("click", () => document.getElementById("modal-login").classList.remove("hidden"));
+        document.getElementById("btn-close-login").addEventListener("click", () => document.getElementById("modal-login").classList.add("hidden"));
+        document.getElementById("form-demo-login").addEventListener("submit", (e) => {
+          e.preventDefault();
+          demoAuth = { email: document.getElementById("demo-email").value.trim() };
+          saveLS(LS_AUTH, demoAuth);
+          renderAuth();
+          document.getElementById("modal-login").classList.add("hidden");
+          toast("Local demo session activated (browser only).");
+        });
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          demoAuth = null;
+          saveLS(LS_AUTH, null);
+          renderAuth();
+          toast("Demo session cleared.");
+        });
+
+        document.querySelectorAll(".sample-checkout-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("setup-guide-title").textContent = btn.getAttribute("data-sample-tier") + " — Setup Guide";
+            document.getElementById("modal-setup-guide").classList.remove("hidden");
+          });
+        });
+        document.getElementById("btn-close-setup").addEventListener("click", () => document.getElementById("modal-setup-guide").classList.add("hidden"));
+        document.getElementById("btn-ok-setup").addEventListener("click", () => document.getElementById("modal-setup-guide").classList.add("hidden"));
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+        });
+        document.getElementById("installBtn").addEventListener("click", async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt = null;
+          } else {
+            toast("Use your browser menu → Add to Home Screen to install PWA.");
+          }
+        });
+
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
