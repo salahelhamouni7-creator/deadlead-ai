@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeadLead AI — Cloud Reactivation Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--bg:#070b14;--card:#0f172a;--card2:#131e36;--border:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#10b981;--accent2:#06b6d4;--danger:#f43f5e;--warn:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+  .btn{cursor:pointer;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;transition:.15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121d}
+  .btn-primary:hover{opacity:.92}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+  .btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .kpi small{color:var(--muted);font-size:12px;display:block}
+  .kpi strong{font-size:24px;display:block;margin-top:4px;color:#fff}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{padding:9px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+  .tab.active{background:rgba(16,185,129,.14);color:#34d399;border-color:rgba(16,185,129,.45)}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  input,select,textarea{width:100%;background:#090f1d;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:10px 12px;font-size:14px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  .auth-box{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px}
+  .auth-box h1{font-size:22px;margin-bottom:6px}
+  .auth-box p{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .msg{padding:10px 12px;border-radius:9px;font-size:13px;margin:10px 0;display:none}
+  .msg.ok{display:block;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#6ee7b7}
+  .msg.err{display:block;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);color:#fda4af}
+  .seq-box{background:#090f1d;border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:10px}
+  .seq-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;font-weight:700;color:#34d399}
+  .seq-text{white-space:pre-wrap;font-size:13px;color:#e2e8f0}
+  .lead-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#090f1d;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;flex-wrap:wrap}
+  .badge{font-size:11px;padding:3px 8px;border-radius:999px;font-weight:700}
+  .b-revived{background:rgba(6,182,212,.15);color:#67e8f9}
+  .b-replied{background:rgba(245,158,11,.15);color:#fcd34d}
+  .b-booked{background:rgba(16,185,129,.18);color:#6ee7b7}
+  .b-lost{background:rgba(244,63,94,.15);color:#fda4af}
+  .code{background:#050811;border:1px solid var(--border);border-radius:9px;padding:10px;font-family:monospace;font-size:12px;word-break:break-all;color:#67e8f9;margin-top:6px}
+  .hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="authView" class="auth-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <span class="dot"></span><strong>DeadLead AI</strong><span class="pill">Cloud SaaS</span>
+    </div>
+    <h1 id="authTitle">Launch your Cloud Workspace</h1>
+    <p id="authSub">Revive cold CRM leads with live Gemini AI & real Resend email delivery. Includes 10 free revivals.</p>
+    <div id="authMsg" class="msg"></div>
+    <div style="margin-bottom:12px">
+      <label>Work Email</label>
+      <input id="aEmail" type="email" placeholder="you@company.com" autocomplete="email">
+    </div>
+    <div style="margin-bottom:16px">
+      <label>Password (min 6 chars)</label>
+      <input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button id="authBtn" class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleAuth()">Create Free Account →</button>
+    <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">
+      <span id="authSwitchText">Already have an account?</span>
+      <a href="#" id="authSwitchLink" style="color:#34d399;font-weight:700;text-decoration:none" onclick="toggleAuth(event)">Log In</a>
+    </div>
+    <div style="text-align:center;margin-top:12px">
+      <a href="./index.html" style="font-size:12px;color:var(--muted);text-decoration:none">← Back to DeadLead AI Landing Page</a>
+    </div>
+  </div>
+
+  <div id="appView" class="hide">
+    <div class="nav">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>DeadLead AI</span>
+        <span id="planPill" class="pill">FREE · 0/10 revivals</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="userEmailTag" style="font-size:12px;color:var(--muted)"></span>
+        <a href="./index.html" class="btn btn-ghost btn-sm">Landing</a>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi"><small>Revived Dead Leads</small><strong id="kTotal">0</strong></div>
+      <div class="kpi"><small>Pipeline Value Targeted</small><strong id="kVal">$0</strong></div>
+      <div class="kpi"><small>Replied / Booked</small><strong id="kWon">0</strong></div>
+      <div class="kpi"><small>Real Emails Dispatched</small><strong id="kSent">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('revive',this)">⚡ AI Reactivation Studio</button>
+      <button class="tab" onclick="showTab('crm',this)">☁️ Cloud CRM Pipeline</button>
+      <button class="tab" onclick="showTab('settings',this)">⚙️ Business & Webhook API</button>
+    </div>
+
+    <div id="tab-revive">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <div>
+            <h2 style="font-size:17px">Revive a Cold Lead Now</h2>
+            <p style="font-size:12px;color:var(--muted)">Generates a 3-touch SMS + Email reactivation campaign with Gemini 2.5 Flash & saves to PostgreSQL.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="fillSample()">✨ Fill Sample Lead</button>
+        </div>
+        <div id="revMsg" class="msg"></div>
+        <div class="form-grid">
+          <div><label>Lead Full Name *</label><input id="lName" placeholder="e.g. Sarah Jenkins"></div>
+          <div><label>Lead Email (for real email delivery)</label><input id="lEmail" type="email" placeholder="lead@example.com"></div>
+          <div><label>Lead Phone (optional)</label><input id="lPhone" placeholder="+1 (555) 234-5678"></div>
+          <div><label>Original Inquiry *</label><input id="lInq" placeholder="e.g. Full roof replacement quote"></div>
+          <div><label>Days Gone Cold</label><input id="lDays" type="number" value="90"></div>
+          <div><label>Estimated Deal Value ($)</label><input id="lVal" type="number" value="4500"></div>
+          <div>
+            <label>Industry</label>
+            <select id="lInd">
+              <option>Home Services / Roofing</option>
+              <option>Cosmetic Dental / Implants</option>
+              <option>MedSpa / Aesthetics</option>
+              <option>Solar Installation</option>
+              <option>Real Estate / Mortgage</option>
+              <option>B2B Agency / Consulting</option>
+            </select>
+          </div>
+          <div>
+            <label>Reactivation Angle</label>
+            <select id="lAngle">
+              <option value="9-word-checkin">9-Word Human Check-In (Highest Reply)</option>
+              <option value="priority-slot">Priority Slot Opened This Week</option>
+              <option value="value-drop">Updated Pricing / Free Re-Quote</option>
+              <option value="polite-breakup">Polite File-Closing Breakup</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin:14px 0;cursor:pointer;color:var(--text)">
+          <input id="lSend" type="checkbox" checked style="width:auto">
+          <span>Dispatch real Day-1 reactivation email immediately via Resend</span>
+        </label>
+        <button id="revBtn" class="btn btn-primary" onclick="reviveLead()">⚡ Revive Dead Lead with AI</button>
+      </div>
+
+      <div id="resultCard" class="card hide">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h3 style="font-size:16px">Generated 3-Touch Reactivation Sequence</h3>
+          <span id="resMeta" class="pill">☁️ Saved to PostgreSQL</span>
+        </div>
+        <div class="seq-box">
+          <div class="seq-head"><span>📱 Day 1 — Conversational SMS (Opt-Out Compliant)</span><button class="btn btn-ghost btn-sm" onclick="copyEl('rSms1')">Copy</button></div>
+          <div id="rSms1" class="seq-text"></div>
+        </div>
+        <div class="seq-box">
+          <div class="seq-head"><span>📧 Day 1 — Personalized Email (<span id="rSubj"></span>)</span><button class="btn btn-ghost btn-sm" onclick="copyEl('rEmail')">Copy</button></div>
+          <div id="rEmail" class="seq-text"></div>
+        </div>
+        <div class="seq-box">
+          <div class="seq-head"><span>📱 Day 3 — Friendly Follow-Up SMS</span><button class="btn btn-ghost btn-sm" onclick="copyEl('rSms2')">Copy</button></div>
+          <div id="rSms2" class="seq-text"></div>
+        </div>
+        <div class="seq-box">
+          <div class="seq-head"><span>👋 Day 7 — No-Pressure Breakup Email</span><button class="btn btn-ghost btn-sm" onclick="copyEl('rBreakup')">Copy</button></div>
+          <div id="rBreakup" class="seq-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-crm" class="hide">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h2 style="font-size:17px">Cloud CRM Pipeline</h2>
+          <button class="btn btn-ghost btn-sm" onclick="loadLeads()">↻ Refresh</button>
+        </div>
+        <div id="crmList"><p style="color:var(--muted);font-size:13px">No revived leads yet. Run your first reactivation in the Studio tab!</p></div>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="hide">
+      <div class="card">
+        <h2 style="font-size:17px;margin-bottom:12px">Business Profile & Offer</h2>
+        <div id="setMsg" class="msg"></div>
+        <div class="form-grid">
+          <div><label>Business Name</label><input id="sBiz"></div>
+          <div><label>Sender First Name</label><input id="sSender"></div>
+          <div><label>Default Industry</label><input id="sInd"></div>
+          <div><label>Booking Link (Calendly / Cal.com)</label><input id="sBook" placeholder="https://cal.com/your-team"></div>
+        </div>
+        <div style="margin-top:12px">
+          <label>Reactivation Offer Hook</label>
+          <input id="sOffer" placeholder="e.g. Free 15-minute re-quote & priority slot this week">
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px" onclick="saveProfile()">Save Workspace Settings</button>
+      </div>
+      <div class="card">
+        <h2 style="font-size:17px;margin-bottom:6px">24/7 Webhook API (Zapier / Make / GoHighLevel)</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">POST cold leads automatically from your CRM to trigger instant AI reactivation & email dispatch.</p>
+        <label>POST Endpoint URL</label>
+        <div class="code" id="wUrl">https://ijawnmgejuxjuajsxjgu.supabase.co/functions/v1/revive-lead</div>
+        <label style="margin-top:10px">Your JSON Auth Payload</label>
+        <div class="code" id="wPayload"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ijawnmgejuxjuajsxjgu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6dxG3O2zjwov09qazY6XVg_97F4oNoT";
+const EDGE_URL = "https://ijawnmgejuxjuajsxjgu.supabase.co/functions/v1/revive-lead";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let isLogin = false, currentUser = null, currentProfile = null, cachedLeads = [];
+
+function showMsg(id, txt, ok){
+  const el = document.getElementById(id);
+  el.textContent = txt;
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+function toggleAuth(e){
+  e.preventDefault();
+  isLogin = !isLogin;
+  document.getElementById("authTitle").textContent = isLogin ? "Welcome back" : "Launch your Cloud Workspace";
+  document.getElementById("authBtn").textContent = isLogin ? "Log In →" : "Create Free Account →";
+  document.getElementById("authSwitchText").textContent = isLogin ? "Need a free account?" : "Already have an account?";
+  document.getElementById("authSwitchLink").textContent = isLogin ? "Sign Up" : "Log In";
+}
+async function handleAuth(){
+  const email = document.getElementById("aEmail").value.trim();
+  const password = document.getElementById("aPass").value;
+  if(!email || password.length < 6) return showMsg("authMsg","Enter a valid email and 6+ char password.",false);
+  const btn = document.getElementById("authBtn");
+  btn.disabled = true;
+  const res = isLogin
+    ? await sb.auth.signInWithPassword({ email, password })
+    : await sb.auth.signUp({ email, password });
+  btn.disabled = false;
+  if(res.error) return showMsg("authMsg", res.error.message, false);
+  if(res.data?.user) initApp(res.data.user);
+}
+async function logout(){
+  await sb.auth.signOut();
+  location.reload();
+}
+function showTab(name, btn){
+  ["revive","crm","settings"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hide", t !== name));
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+}
+function fillSample(){
+  document.getElementById("lName").value = "Marcus Vance";
+  document.getElementById("lEmail").value = currentUser?.email || "";
+  document.getElementById("lPhone").value = "+1 (512) 555-0194";
+  document.getElementById("lInq").value = "Full architectural shingle roof replacement quote";
+  document.getElementById("lDays").value = 112;
+  document.getElementById("lVal").value = 8500;
+}
+function copyEl(id){
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+}
+async function initApp(user){
+  currentUser = user;
+  document.getElementById("authView").classList.add("hide");
+  document.getElementById("appView").classList.remove("hide");
+  document.getElementById("userEmailTag").textContent = user.email;
+  await loadProfile();
+  await loadLeads();
+}
+async function loadProfile(){
+  const { data } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
+  if(!data) return;
+  currentProfile = data;
+  const plan = (data.plan || "free").toUpperCase();
+  document.getElementById("planPill").textContent = `${plan} · ${data.revivals_used||0}/${data.revivals_limit||10} revivals`;
+  document.getElementById("sBiz").value = data.business_name || "";
+  document.getElementById("sSender").value = data.sender_name || "";
+  document.getElementById("sInd").value = data.industry || "";
+  document.getElementById("sOffer").value = data.offer_hook || "";
+  document.getElementById("sBook").value = data.booking_link || "";
+  document.getElementById("wPayload").textContent = JSON.stringify({
+    user_id: data.id, webhook_secret: data.webhook_secret,
+    lead_name: "Jane Doe", lead_email: "jane@example.com",
+    last_inquiry: "Kitchen remodel estimate", days_cold: 90, estimated_value: 6000
+  }, null, 2);
+}
+async function saveProfile(){
+  const { error } = await sb.from("profiles").update({
+    business_name: document.getElementById("sBiz").value.trim(),
+    sender_name: document.getElementById("sSender").value.trim(),
+    industry: document.getElementById("sInd").value.trim(),
+    offer_hook: document.getElementById("sOffer").value.trim(),
+    booking_link: document.getElementById("sBook").value.trim()
+  }).eq("id", currentUser.id);
+  if(error) return showMsg("setMsg", error.message, false);
+  showMsg("setMsg", "Workspace settings saved to PostgreSQL ✅", true);
+  loadProfile();
+}
+async function reviveLead(){
+  const lead_name = document.getElementById("lName").value.trim();
+  const last_inquiry = document.getElementById("lInq").value.trim();
+  if(!lead_name || !last_inquiry) return showMsg("revMsg","Please enter Lead Name and Original Inquiry.",false);
+  if(!currentProfile) await loadProfile();
+  const btn = document.getElementById("revBtn");
+  btn.disabled = true; btn.textContent = "⏳ Generating AI Reactivation...";
+  document.getElementById("revMsg").className = "msg";
+  try{
+    const res = await fetch(EDGE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        user_id: currentUser.id,
+        webhook_secret: currentProfile.webhook_secret,
+        lead_name,
+        lead_email: document.getElementById("lEmail").value.trim(),
+        lead_phone: document.getElementById("lPhone").value.trim(),
+        last_inquiry,
+        days_cold: Number(document.getElementById("lDays").value) || 90,
+        estimated_value: Number(document.getElementById("lVal").value) || 1500,
+        industry: document.getElementById("lInd").value,
+        angle: document.getElementById("lAngle").value,
+        send_email: document.getElementById("lSend").checked
+      })
+    });
+    const out = await res.json();
+    if(!res.ok || !out.ok) throw new Error(out.error || "Request failed");
+    renderResult(out.lead);
+    showMsg("revMsg", `Lead revived in ${(out.response_ms/1000).toFixed(2)}s · Saved to PostgreSQL ${out.email_sent ? "· 📧 Real Email Sent!" : ""}`, true);
+    await loadProfile();
+    await loadLeads();
+  }catch(err){
+    showMsg("revMsg", err.message, false);
+  }finally{
+    btn.disabled = false; btn.textContent = "⚡ Revive Dead Lead with AI";
+  }
+}
+function renderResult(lead){
+  document.getElementById("resultCard").classList.remove("hide");
+  document.getElementById("rSms1").textContent = lead.ai_sms_1 || "";
+  document.getElementById("rSubj").textContent = lead.ai_email_subject || "";
+  document.getElementById("rEmail").textContent = lead.ai_email_body || "";
+  document.getElementById("rSms2").textContent = lead.ai_followup_sms || "";
+  document.getElementById("rBreakup").textContent = lead.ai_breakup_email || "";
+  document.getElementById("resMeta").textContent = `☁️ PostgreSQL · ${lead.email_sent ? "📧 Email Sent" : "Ready to Send"} · ${(lead.response_ms/1000).toFixed(2)}s`;
+}
+async function loadLeads(){
+  const { data } = await sb.from("dead_leads").select("*").order("created_at",{ascending:false});
+  cachedLeads = data || [];
+  const totalVal = cachedLeads.reduce((s,l)=>s+(Number(l.estimated_value)||0),0);
+  const won = cachedLeads.filter(l=>l.status==="replied"||l.status==="booked").length;
+  const sent = cachedLeads.filter(l=>l.email_sent).length;
+  document.getElementById("kTotal").textContent = cachedLeads.length;
+  document.getElementById("kVal").textContent = "$" + totalVal.toLocaleString("en-US");
+  document.getElementById("kWon").textContent = won;
+  document.getElementById("kSent").textContent = sent;
+
+  const box = document.getElementById("crmList");
+  if(!cachedLeads.length){
+    box.innerHTML = `<p style="color:var(--muted);font-size:13px">No revived leads yet. Run your first reactivation in the Studio tab!</p>`;
+    return;
+  }
+  box.innerHTML = cachedLeads.map((l,i)=>`
+    <div class="lead-row">
+      <div>
+        <strong>${l.lead_name}</strong> <span class="badge b-${l.status||'revived'}">${(l.status||'revived').toUpperCase()}</span>
+        <div style="font-size:12px;color:var(--muted)">${l.last_inquiry} · ${l.days_cold}d cold · $${Number(l.estimated_value||0).toLocaleString()} ${l.email_sent ? "· 📧 Sent" : ""}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <select onchange="updateStatus('${l.id}',this.value)" style="width:auto;padding:5px 8px;font-size:12px">
+          ${["revived","replied","booked","lost"].map(s=>`<option value="${s}" ${l.status===s?"selected":""}>${s}</option>`).join("")}
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="inspectLead(${i})">View AI</button>
+      </div>
+    </div>
+  `).join("");
+}
+async function updateStatus(id, status){
+  await sb.from("dead_leads").update({ status }).eq("id", id);
+  loadLeads();
+}
+function inspectLead(i){
+  renderResult(cachedLeads[i]);
+  showTab("revive", document.querySelector(".tab"));
+  document.getElementById("resultCard").scrollIntoView({ behavior:"smooth" });
+}
+sb.auth.getSession().then(({ data }) => { if(data?.session?.user) initApp(data.session.user); });
+</script>
+</body>
+</html>
