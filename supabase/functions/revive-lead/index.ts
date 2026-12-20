@@ -1,3 +1,4 @@
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
@@ -53,7 +54,7 @@ Deno.serve(async (req) => {
       breakup_email: `Hi ${lead_name},\n\nI haven't heard back, so I'll assume you're all set on "${last_inquiry}" for now. I'll close your file so I don't bug you — feel free to reach out anytime if you ever need us!\n\nBest,\n${sender}\n${biz}`
     };
 
-    const geminiKey = Deno.env.get("GEMINI_API_KEY");
+    const geminiKey = (Deno.env.get("GEMINI_API_KEY") || "").trim().replace(/^aiza/i, "AIza");
     if (geminiKey) {
       const prompt = `You are an elite B2B dead-lead reactivation copywriter. Return ONLY valid JSON with keys: sms_1, email_subject, email_body, followup_sms, breakup_email.
 Context:
@@ -93,21 +94,23 @@ Rules:
     }
 
     let emailSent = false;
-    const resendKey = Deno.env.get("RESEND_API_KEY");
+    let resendStatus = "";
+    const resendKey = (Deno.env.get("RESEND_API_KEY") || "").trim().replace(/^Re_/i, "re_");
     if (send_email && lead_email && lead_email.includes("@") && resendKey) {
       try {
         const rRes = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            from: `${biz} via DeadLead AI <onboarding@resend.dev>`,
+            from: "DeadLead AI <onboarding@resend.dev>",
             to: [lead_email.trim()],
             subject: ai.email_subject,
             text: ai.email_body
           })
         });
         emailSent = rRes.ok;
-      } catch (_) { emailSent = false; }
+        if (!rRes.ok) resendStatus = await rRes.text();
+      } catch (e) { emailSent = false; resendStatus = String(e); }
     }
 
     const responseMs = Date.now() - started;
@@ -127,7 +130,7 @@ Rules:
       .update({ revivals_used: (profile.revivals_used || 0) + 1 })
       .eq("id", user_id);
 
-    return json({ ok: true, lead: saved, email_sent: emailSent, response_ms: responseMs });
+    return json({ ok: true, lead: saved, email_sent: emailSent, resend_status: resendStatus, response_ms: responseMs });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }
