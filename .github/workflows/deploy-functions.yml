@@ -17,5 +17,5 @@ jobs:
           version: latest
       - name: Deploy revive-lead function
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SB_TOKEN }}
         run: supabase functions deploy revive-lead --project-ref ijawnmgejuxjuajsxjgu --no-verify-jwt --yes
